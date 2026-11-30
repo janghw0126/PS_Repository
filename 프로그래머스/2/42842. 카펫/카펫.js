@@ -8,7 +8,7 @@ function solution(brown, yellow) {
     
     const sum = brown + yellow;
     
-    for(let i = 1 ; i<sum ;i ++){
+    for(let i = 1 ; i<=sum ;i ++){
         if(Number.isInteger(sum/i) && sum/i<=i) result.push([i,sum/i]);
     }
     
@@ -16,6 +16,7 @@ function solution(brown, yellow) {
         if((result[i][0]-2)*(result[i][1]-2)===yellow){
             return [result[i][0],result[i][1]];
         }
-    }    
+    }
+        
     return answer;
 }
