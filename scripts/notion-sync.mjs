@@ -95,7 +95,7 @@ function parseProblem(dir) {
   const [, num, folderTitle] = path.basename(dir).match(FOLDER_RE);
   const readme = existsSync(`${dir}/README.md`) ? readFileSync(`${dir}/README.md`, "utf8") : "";
   const sec = sections(readme);
-  const head = readme.match(/^#\s*\[(.+?)\]\s*(.+?)\s*-\s*\d+/m);
+  const head = readme.match(/^#\s*\[(.+?)\]\s*(.+)\s+-\s+\d+\s*$/m);
   const link = readme.match(/\[문제 링크\]\((.+?)\)/)?.[1] ?? "";
 
   let types = [];
