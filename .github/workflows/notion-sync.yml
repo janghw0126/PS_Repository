@@ -6,6 +6,9 @@ on:
     paths:
       - "백준/**"
       - "프로그래머스/**"
+      - "SWEA/**"
+      - "goormlevel/**"
+      - "구름/**"
   workflow_dispatch:
     inputs:
       problems:

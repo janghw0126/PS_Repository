@@ -12,7 +12,9 @@ import path from "node:path";
 const DATABASE_ID = process.env.NOTION_DATABASE_ID || "429990656eef80469387ff364bc95784";
 const TOKEN = process.env.NOTION_TOKEN;
 const DRY_RUN = process.env.DRY_RUN === "1";
-const SITES = ["백준", "프로그래머스"];
+// 레포 최상위 폴더 이름 → Notion "플랫폼" 값
+const PLATFORM = { 백준: "백준", 프로그래머스: "프로그래머스", SWEA: "SWEA", goormlevel: "구름", 구름: "구름" };
+const SITES = Object.keys(PLATFORM);
 const FOLDER_RE = /^(\d+)\.\s*(.+)$/u;
 
 const git = (...args) => execFileSync("git", ["-c", "core.quotepath=false", ...args], { encoding: "utf8" });
@@ -117,7 +119,7 @@ function parseProblem(dir) {
   const perfWithLang = /언어:/.test(perf) || !codes.length ? perf : `${perf}, 언어: ${codes.map((c) => c.lang[1]).join(", ")}`;
 
   return {
-    dir, site, num,
+    dir, site, platform: PLATFORM[site], num,
     title: head?.[2] ?? folderTitle,
     level: head?.[1] ?? dir.split("/")[1],
     link, types, perf: perfWithLang,
@@ -142,7 +144,7 @@ const bullet = (rt) => block("bulleted_list_item", typeof rt === "string" ? text
 const para = (s) => block("paragraph", text(s));
 
 function buildBlocks(p) {
-  const siteName = p.site;
+  const siteName = p.platform;
   const info = [
     bullet(`난이도: ${p.level}`),
     bullet([...text("문제 링크: "), ...text(`${siteName} ${p.num}`, p.link || undefined)]),
@@ -186,9 +188,14 @@ async function notion(method, endpoint, body) {
   return json;
 }
 
-async function exists(num) {
+async function exists(num, platform) {
   const r = await notion("POST", `databases/${DATABASE_ID}/query`, {
-    filter: { property: "이름", title: { starts_with: `${num}.` } },
+    filter: {
+      and: [
+        { property: "이름", title: { starts_with: `${num}.` } },
+        { property: "플랫폼", select: { equals: platform } },
+      ],
+    },
     page_size: 1,
   });
   return r.results[0]?.url;
@@ -208,6 +215,7 @@ async function main() {
       properties: {
         이름: { title: text(name) },
         유형: { multi_select: p.types.map((t) => ({ name: t })) },
+        플랫폼: { select: { name: p.platform } },
       },
       children: buildBlocks(p),
     };
@@ -216,7 +224,7 @@ async function main() {
       continue;
     }
     try {
-      const url = await exists(p.num);
+      const url = await exists(p.num, p.platform);
       if (url) { console.log(`건너뜀 (이미 있음): ${name} ${url}`); continue; }
       const page = await notion("POST", "pages", payload);
       console.log(`생성: ${name} ${page.url}`);
