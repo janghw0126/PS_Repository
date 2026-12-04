@@ -216,6 +216,7 @@ async function main() {
         이름: { title: text(name) },
         유형: { multi_select: p.types.map((t) => ({ name: t })) },
         플랫폼: { select: { name: p.platform } },
+        ...(p.date ? { "푼 날짜": { date: { start: p.date } } } : {}),
       },
       children: buildBlocks(p),
     };
