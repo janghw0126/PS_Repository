@@ -1,0 +1,37 @@
+name: Notion 문제 풀이 동기화
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "백준/**"
+      - "프로그래머스/**"
+  workflow_dispatch:
+    inputs:
+      problems:
+        description: "페이지를 만들 문제 번호 (공백이나 쉼표로 구분, 예: 10808 1002)"
+        required: true
+
+concurrency:
+  group: notion-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Notion 페이지 만들기
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          PROBLEMS: ${{ github.event.inputs.problems }}
+        run: node scripts/notion-sync.mjs
